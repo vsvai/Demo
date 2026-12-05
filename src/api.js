@@ -44,6 +44,7 @@ const CARBANTIS_ROBOTS = [
 
 const QUANT1_ROBOTS = [
   { mac: '3076f5b92718', name: 'Quant1 Robot' },
+  { mac: '3076f5eaaa80', name: 'Quant1 Robot 2' },
 ];
 
 const TESTING_ROBOTS = [
