@@ -372,6 +372,8 @@ export function extractStatsFromLogs(logLines) {
   let tlmA1 = null;
   let tlmA2 = null;
   let tlmA3 = null;
+  let tlmBatSet = false;
+  let tlmCurSet = false;
 
   for (const line of logLines) {
     const text = typeof line === 'string' ? line : String(line.message ?? line.text ?? JSON.stringify(line));
@@ -392,14 +394,30 @@ export function extractStatsFromLogs(logLines) {
     if (leftMatch) peakLeft = formatPeak(leftMatch[1]);
     const bottomMatch = text.match(/Peak Bottom:\s*(-?[\d.]+)/i);
     if (bottomMatch) peakBottom = formatPeak(bottomMatch[1]);
-    const batMatch = text.match(/\bB:\s*(-?[\d.]+)/i);
-    if (batMatch) { tlmBat = Number(batMatch[1]); lastBat = batMatch[1] + 'V'; }
+    const batMatch =
+      text.match(/\bB:\s*(-?[\d.]+)/i) ||
+      text.match(/\bB\s*(-?\d+(?:\.\d+)?)/) ||
+      text.match(/\bBat:\s*(-?[\d.]+)/i);
+    if (batMatch && !tlmBatSet) {
+      tlmBat = Number(batMatch[1]);
+      lastBat = batMatch[1] + 'V';
+      tlmBatSet = true;
+    }
     const a1Match = text.match(/\bA1:\s*(-?[\d.]+)/i);
-    if (a1Match) tlmA1 = Number(a1Match[1]);
     const a2Match = text.match(/\bA2:\s*(-?[\d.]+)/i);
-    if (a2Match) tlmA2 = Number(a2Match[1]);
     const a3Match = text.match(/\bA3:\s*(-?[\d.]+)/i);
-    if (a3Match) tlmA3 = Number(a3Match[1]);
+    const aSeqMatch = text.match(/\bA(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/);
+    if (!tlmCurSet) {
+      if (a1Match) tlmA1 = Number(a1Match[1]);
+      if (a2Match) tlmA2 = Number(a2Match[1]);
+      if (a3Match) tlmA3 = Number(a3Match[1]);
+      if (aSeqMatch) {
+        tlmA1 = Number(aSeqMatch[1]);
+        tlmA2 = Number(aSeqMatch[2]);
+        tlmA3 = Number(aSeqMatch[3]);
+      }
+      if (a1Match || a2Match || a3Match || aSeqMatch) tlmCurSet = true;
+    }
   }
 
   return { totalRuns, lastRunTime, lastBat, lastVer, peakBrush, peakLeft, peakBottom, tlmBat, tlmA1, tlmA2, tlmA3 };

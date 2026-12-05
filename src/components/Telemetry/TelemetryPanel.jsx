@@ -1,9 +1,24 @@
-const BATT_MIN_V = 10.5
-const BATT_MAX_V = 12.6
+const BATT_CURVE = [
+  { v: 21.0, pct: 0 },
+  { v: 23.0, pct: 60 },
+  { v: 24.4, pct: 100 },
+]
 
 function battPercent(v) {
   if (!Number.isFinite(v)) return 0
-  return Math.max(0, Math.min(100, ((v - BATT_MIN_V) / (BATT_MAX_V - BATT_MIN_V)) * 100))
+  const first = BATT_CURVE[0]
+  const last = BATT_CURVE[BATT_CURVE.length - 1]
+  if (v <= first.v) return first.pct
+  if (v >= last.v) return last.pct
+  for (let i = 1; i < BATT_CURVE.length; i++) {
+    const a = BATT_CURVE[i - 1]
+    const b = BATT_CURVE[i]
+    if (v <= b.v) {
+      const t = (v - a.v) / (b.v - a.v)
+      return a.pct + t * (b.pct - a.pct)
+    }
+  }
+  return last.pct
 }
 
 function fmtTs(ts) {
@@ -13,8 +28,12 @@ function fmtTs(ts) {
   return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
-export default function TelemetryPanel({ data, lowLimit }) {
-  const battery = Number.isFinite(data?.battery_v) ? data.battery_v : null
+export default function TelemetryPanel({ data, lowLimit, batteryV }) {
+  const battery = Number.isFinite(data?.battery_v)
+    ? data.battery_v
+    : Number.isFinite(batteryV)
+      ? batteryV
+      : null
   const pct = battPercent(battery)
   const low = battery != null && lowLimit != null && battery <= lowLimit
 
@@ -33,6 +52,7 @@ export default function TelemetryPanel({ data, lowLimit }) {
         <div className="flex items-baseline gap-1 mt-0.5">
           <span className={`text-xl font-bold font-mono ${low ? 'text-error' : 'text-text'}`}>{battery != null ? battery.toFixed(2) : '--'}</span>
           <span className="text-xs font-semibold text-text-muted">V</span>
+          {battery != null && <span className="ml-auto text-xs font-semibold text-text-muted font-mono">{Math.round(pct)}%</span>}
         </div>
         <div className="mt-1.5 h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
           <div className={`h-full rounded-full transition-all duration-500 ${barColor}`} style={{ width: `${pct}%` }} />

@@ -766,7 +766,7 @@ export default function App() {
                 <WifiControls timer={wifiTimer} onTimerChange={setWifiTimer} onAction={handleWifiAction} feedback={wifiFeedback} />
               )}
 
-              {selectedRobotMac && <TelemetryPanel data={telemetry} lowLimit={lowLimit} />}
+              {selectedRobotMac && <TelemetryPanel data={telemetry} lowLimit={lowLimit} batteryV={stats.tlmBat} />}
 
               <div className="flex-1 min-h-0 flex gap-3">
                 <LogsPanel key={selectedMac} logs={logs} loading={loading} error={error} onRefresh={refreshLogs} />
