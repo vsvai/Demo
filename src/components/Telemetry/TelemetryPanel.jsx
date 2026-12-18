@@ -29,10 +29,10 @@ function fmtTs(ts) {
 }
 
 export default function TelemetryPanel({ data, lowLimit, batteryV }) {
-  const battery = Number.isFinite(data?.battery_v)
-    ? data.battery_v
-    : Number.isFinite(batteryV)
-      ? batteryV
+  const battery = Number.isFinite(batteryV)
+    ? batteryV
+    : Number.isFinite(data?.battery_v)
+      ? data.battery_v
       : null
   const pct = battPercent(battery)
   const low = battery != null && lowLimit != null && battery <= lowLimit
