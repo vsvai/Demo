@@ -16,6 +16,7 @@ export const DOMAINS = [
   { value: 'carbantis', label: 'Carbantis' },
   { value: 'quant1', label: 'Quant1 (3076f5b92718)' },
   { value: 'testing', label: 'Testing (HPCL Robots)' },
+  { value: 'amns-bahadurgarh', label: 'AMNS Bahadurgarh' },
 ];
 
 export const DEFAULT_FEATURES = {
@@ -54,6 +55,10 @@ const TESTING_ROBOTS = [
   { mac: 'b0cbd8c9c240', name: '2meter WIFI Test' },
 ];
 
+const AMNS_BAHADURGARH_ROBOTS = [
+  { mac: '68fe71f83100', name: 'Robot 1' },
+];
+
 function getConfig(selection) {
   const extraMacs = ['68fe71f7e8d4']
   if (selection === 'hpcl') {
@@ -67,6 +72,9 @@ function getConfig(selection) {
   }
   if (selection === 'testing') {
     return { filterMacs: TESTING_ROBOTS, extraMacs, queryParams: '?HPREG=1', title: 'Testing Setup', apiBase: 'https://server2.sudoyantra.com', features: makeFeatures() };
+  }
+  if (selection === 'amns-bahadurgarh') {
+    return { filterMacs: AMNS_BAHADURGARH_ROBOTS, extraMacs, queryParams: '?AMNS=1', title: 'AMNS Bahadurgarh', apiBase: 'https://server2.sudoyantra.com', features: makeFeatures() };
   }
   return { filterMacs: [], extraMacs, queryParams: '', title: 'Robot Dashboard', apiBase: selection, features: makeFeatures() };
 }
