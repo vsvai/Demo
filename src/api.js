@@ -57,6 +57,7 @@ const TESTING_ROBOTS = [
 
 const AMNS_BAHADURGARH_ROBOTS = [
   { mac: '68fe71f83100', name: 'Robot 1' },
+  { mac: 'a4f00f72f340', name: 'Robot 5' },
 ];
 
 function getConfig(selection) {
